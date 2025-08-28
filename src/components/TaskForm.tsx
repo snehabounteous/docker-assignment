@@ -1,41 +1,32 @@
-import React, { useEffect, useRef } from "react";
-import { useTasks } from "../context/TaskContext";
-interface TaskFormProps {
-  taskName: string;
-  taskDescription: string;
-  setTaskName: React.Dispatch<React.SetStateAction<string>>;
-  setTaskDescription: React.Dispatch<React.SetStateAction<string>>;
-}
+import React, { useState } from 'react';
+import { useTasks } from '../context/TaskContext';
+import { useInput } from '../hooks/useInput';
 
-const TaskForm = ({
-  taskName,
-  taskDescription,
-  setTaskName,
-  setTaskDescription,
-}: TaskFormProps) => {
+const TaskForm: React.FC = () => {
+  const nameInput = useInput('');
+  const descInput = useInput('');
   const { addTask } = useTasks();
+  const [error, setError] = useState('');
 
   const handleAddTask = () => {
-    if (!taskName.trim()) return;
-    addTask(taskName, taskDescription);
-    setTaskName('');
-    setTaskDescription('');
+    if (!nameInput.value.trim()) {
+      setError('Task name is required.');
+      return;
+    }
+    setError('');
+    addTask(nameInput.value, descInput.value);
+    nameInput.reset();
+    descInput.reset();
   };
-  return (<div className="task-form">
-      <input
-        type="text"
-        placeholder="Task Name"
-        value={taskName}
-        onChange={e => setTaskName(e.target.value)}
-      />
-      <input
-        type="text"
-        placeholder="Task Description"
-        value={taskDescription}
-        onChange={e => setTaskDescription(e.target.value)}
-      />
+
+  return (
+    <div className="task-form">
+      <input type="text" placeholder="Task Name" {...nameInput.bind} />
+      <input type="text" placeholder="Task Description" {...descInput.bind} />
+      {error && <p style={{ color: 'red' }}>{error}</p>}
       <button onClick={handleAddTask}>Add Task</button>
-    </div>);
+    </div>
+  );
 };
 
 export default TaskForm;

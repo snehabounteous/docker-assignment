@@ -18,33 +18,58 @@ const TaskCard: React.FC<TaskCardProps> = ({ task, removeTask, updateTask }) => 
     setIsEditing(false);
   };
 
+  
+  const toggleCompleted = () => {
+    updateTask({ ...task, completed: !task.completed });
+  };
+
   return (
-    <div className="task-card">
+    <div className="task-card" style={{ opacity: task.completed ? 0.6 : 1 }}>
       {isEditing ? (
         <div style={{display: 'flex', flexDirection: 'column'}}>
-          <label htmlFor="">Task Name</label>
+          <label>Task Name</label>
           <input
             type="text"
             value={name}
             onChange={e => setName(e.target.value)}
             style={{ marginBottom: '8px', padding: '6px', fontSize: '16px' }}
           />
-          <label htmlFor="">Task Description</label>
+          <label>Task Description</label>
           <textarea
             value={description}
             onChange={e => setDescription(e.target.value)}
             rows={3}
             style={{ marginBottom: '8px', padding: '6px', fontSize: '14px' }}
           />
-          <button onClick={handleSave} style={{ marginBottom: '8px', backgroundColor:"green", border:"none", color:"white", padding:"6px 12px", borderRadius:"4px", cursor:"pointer" }}>
+          <button
+            onClick={handleSave}
+            style={{ marginBottom: '8px', backgroundColor:"green", border:"none", color:"white", padding:"6px 12px", borderRadius:"4px", cursor:"pointer" }}
+          >
             Save
           </button>
-          <button onClick={() => setIsEditing(false)} style={{ marginBottom: '8px', backgroundColor:"red",border:"none", color:"white", padding:"6px 12px", borderRadius:"4px", cursor:"pointer"  }}>Cancel</button>
+          <button
+            onClick={() => setIsEditing(false)}
+            style={{ marginBottom: '8px', backgroundColor:"red", border:"none", color:"white", padding:"6px 12px", borderRadius:"4px", cursor:"pointer" }}
+          >
+            Cancel
+          </button>
         </div>
       ) : (
         <>
-          <h3>{task.name}</h3>
-          <p>{task.description}</p>
+          <label style={{ display: 'flex', alignItems: 'center', cursor: 'pointer' }}>
+            <input
+              type="checkbox"
+              checked={task.completed}
+              onChange={toggleCompleted}
+              style={{ marginRight: '8px' }}
+            />
+            <span style={{ textDecoration: task.completed ? 'line-through' : 'none' }}>
+              {task.name}
+            </span>
+          </label>
+          <p style={{ textDecoration: task.completed ? 'line-through' : 'none' }}>
+            {task.description}
+          </p>
           <button
             onClick={() => removeTask(task.id)}
             style={{
